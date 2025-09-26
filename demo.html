@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍽️ Caterer Connect - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-size: 28px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 2.4rem;
+            opacity: 0.9;
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .demo-section h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        select, input {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .caterer-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            background: #f8fafc;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .caterer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .caterer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .caterer-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .stars {
+            color: #f6ad55;
+        }
+
+        .specialties {
+            display: flex;
+            gap: 8px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .specialty-tag {
+            background: #e6fffa;
+            color: #234e52;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .description {
+            color: #4a5568;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .location {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #feb2b2;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #9ae6b4;
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-online {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-offline {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .meal-plans {
+            margin-top: 30px;
+        }
+
+        .meal-plan-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: white;
+        }
+
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .plan-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .plan-price {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #38a169;
+        }
+
+        .professional-rec {
+            background: #ebf4ff;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+            border-left: 4px solid #3182ce;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Caterer Connect</h1>
+            <p>Find the perfect caterer for your dietary needs</p>
+        </div>
+
+        <div id="status" class="status-indicator status-offline">
+            🔴 Checking API...
+        </div>
+
+        <!-- Caterer Search Demo -->
+        <div class="demo-section">
+            <h2>🔍 Find Caterers Near You</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="Enter city or address" value="San Francisco">
+                </div>
+                <div class="filter-group">
+                    <label for="dietary">Dietary Preference</label>
+                    <select id="dietary">
+                        <option value="">All</option>
+                        <option value="Vegan">Vegan</option>
+                        <option value="Gluten Free">Gluten Free</option>
+                        <option value="Keto">Keto</option>
+                        <option value="Organic">Organic</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button class="btn" onclick="searchCaterers()">Search Caterers</button>
+                </div>
+            </div>
+            <div id="catererResults"></div>
+        </div>
+
+        <!-- Meal Plans Demo -->
+        <div class="demo-section">
+            <h2>📋 Professional Meal Plans</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="planDietary">Dietary Filter</label>
+                    <select id="planDietary">
+                        <option value="">All Plans</option>
+                        <option value="Vegan">Vegan</option>
+                        <option value="Detox">Detox</option>
+                        <option value="High Protein">High Protein</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="professional">Professional</label>
+                    <select id="professional">
+                        <option value="">All Professionals</option>
+                        <option value="Dr. Smith">Dr. Smith</option>
+                        <option value="Dr. Wilson">Dr. Wilson</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button class="btn" onclick="searchMealPlans()">Browse Meal Plans</button>
+                </div>
+            </div>
+            <div id="mealPlanResults"></div>
+        </div>
+
+        <!-- Authentication Demo -->
+        <div class="demo-section">
+            <h2>🔐 User Authentication</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="testEmail">Email</label>
+                    <input type="email" id="testEmail" placeholder="test@example.com" value="test@example.com">
+                </div>
+                <div class="filter-group">
+                    <label for="testPassword">Password</label>
+                    <input type="password" id="testPassword" placeholder="password123" value="password123">
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button class="btn" onclick="testLogin()">Test Login</button>
+                </div>
+            </div>
+            <div id="authResults"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001';
+        let authToken = null;
+
+        // Check API status on load
+        window.onload = function() {
+            checkAPIStatus();
+            searchCaterers(); // Load some initial data
+            searchMealPlans();
+        };
+
+        async function checkAPIStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    document.getElementById('status').innerHTML = '🟢 API Online';
+                    document.getElementById('status').className = 'status-indicator status-online';
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = '🔴 API Offline';
+                document.getElementById('status').className = 'status-indicator status-offline';
+            }
+        }
+
+        async function searchCaterers() {
+            const resultsDiv = document.getElementById('catererResults');
+            resultsDiv.innerHTML = '<div class="loading">🔄 Searching caterers...</div>';
+
+            try {
+                const location = document.getElementById('location').value;
+                const dietary = document.getElementById('dietary').value;
+                
+                let url = `${API_BASE}/api/caterers?`;
+                if (location) url += `location=${encodeURIComponent(location)}&`;
+                if (dietary) url += `dietary=${encodeURIComponent(dietary)}`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayCaterers(data.caterers, resultsDiv);
+                } else {
+                    resultsDiv.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Failed to fetch caterers: ${error.message}</div>`;
+            }
+        }
+
+        function displayCaterers(caterers, container) {
+            if (!caterers || caterers.length === 0) {
+                container.innerHTML = '<div class="loading">No caterers found matching your criteria.</div>';
+                return;
+            }
+
+            const html = `
+                <div class="results">
+                    ${caterers.map(caterer => `
+                        <div class="caterer-card">
+                            <div class="caterer-header">
+                                <div>
+                                    <div class="caterer-name">${caterer.name}</div>
+                                    <div class="rating">
+                                        <span class="stars">${'★'.repeat(Math.floor(caterer.rating))}${'☆'.repeat(5-Math.floor(caterer.rating))}</span>
+                                        ${caterer.rating} (${caterer.reviewCount} reviews)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="description">${caterer.description}</div>
+                            <div class="specialties">
+                                ${caterer.specialties.map(spec => `<span class="specialty-tag">${spec}</span>`).join('')}
+                            </div>
+                            <div class="location">📍 ${caterer.location.address}</div>
+                            <div style="margin-top: 15px;">
+                                <button class="btn" onclick="viewCatererDetails(${caterer.id})" style="font-size: 14px; padding: 8px 16px;">
+                                    View Menu & Details
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        async function viewCatererDetails(catererId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/caterers/${catererId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert(`Caterer Details:\\n\\nName: ${data.caterer.name}\\nRating: ${data.caterer.rating}\\nMenu Items: ${data.caterer.menu.length}\\n\\nMenu Preview:\\n${data.caterer.menu.map(item => `- ${item.name} ($${item.price})`).join('\\n')}`);
+                }
+            } catch (error) {
+                alert('Failed to load caterer details');
+            }
+        }
+
+        async function searchMealPlans() {
+            const resultsDiv = document.getElementById('mealPlanResults');
+            resultsDiv.innerHTML = '<div class="loading">🔄 Loading meal plans...</div>';
+
+            try {
+                const dietary = document.getElementById('planDietary').value;
+                const professional = document.getElementById('professional').value;
+                
+                let url = `${API_BASE}/api/meal-plans?`;
+                if (dietary) url += `dietary=${encodeURIComponent(dietary)}&`;
+                if (professional) url += `professional=${encodeURIComponent(professional)}`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayMealPlans(data.mealPlans, resultsDiv);
+                } else {
+                    resultsDiv.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Failed to fetch meal plans: ${error.message}</div>`;
+            }
+        }
+
+        function displayMealPlans(plans, container) {
+            if (!plans || plans.length === 0) {
+                container.innerHTML = '<div class="loading">No meal plans found matching your criteria.</div>';
+                return;
+            }
+
+            const html = plans.map(plan => `
+                <div class="meal-plan-card">
+                    <div class="plan-header">
+                        <div class="plan-name">${plan.name}</div>
+                        <div class="plan-price">$${plan.price}</div>
+                    </div>
+                    <p><strong>Provider:</strong> ${plan.provider}</p>
+                    <p><strong>Duration:</strong> ${plan.duration} days (${plan.totalMeals} meals)</p>
+                    <p>${plan.description}</p>
+                    <div class="specialties">
+                        ${plan.dietaryTags.map(tag => `<span class="specialty-tag">${tag}</span>`).join('')}
+                    </div>
+                    ${plan.recommendedBy.map(rec => `
+                        <div class="professional-rec">
+                            <strong>👨‍⚕️ Recommended by ${rec.professionalName}</strong> (${rec.specialization})<br>
+                            <em>"${rec.reason}"</em>
+                        </div>
+                    `).join('')}
+                    <div style="margin-top: 15px;">
+                        <button class="btn" onclick="subscribeToPlan(${plan.id})" style="font-size: 14px; padding: 8px 16px;">
+                            Subscribe Now
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = html;
+        }
+
+        async function subscribeToPlan(planId) {
+            if (!authToken) {
+                alert('Please login first to subscribe to meal plans!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/meal-plans/${planId}/subscribe`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        startDate: new Date().toISOString().split('T')[0],
+                        deliveryAddress: '123 Demo St, San Francisco, CA 94105',
+                        specialInstructions: 'Demo subscription'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert(`Successfully subscribed to meal plan!\\n\\nSubscription ID: ${data.subscription.id}\\nNext Delivery: ${data.nextDelivery}\\nTotal: $${data.subscription.totalAmount}`);
+                } else {
+                    alert(`Subscription failed: ${data.error}`);
+                }
+            } catch (error) {
+                alert('Failed to subscribe to meal plan');
+            }
+        }
+
+        async function testLogin() {
+            const resultsDiv = document.getElementById('authResults');
+            resultsDiv.innerHTML = '<div class="loading">🔄 Logging in...</div>';
+
+            try {
+                const email = document.getElementById('testEmail').value;
+                const password = document.getElementById('testPassword').value;
+
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    resultsDiv.innerHTML = `
+                        <div class="success">
+                            ✅ Login successful!<br>
+                            <strong>Welcome:</strong> ${data.user.firstName} ${data.user.lastName}<br>
+                            <strong>Role:</strong> ${data.user.role}<br>
+                            <strong>Email:</strong> ${data.user.email}<br>
+                            <em>You can now subscribe to meal plans!</em>
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = `<div class="error">❌ Login failed: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">❌ Login error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
